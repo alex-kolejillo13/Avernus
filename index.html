@@ -55,6 +55,7 @@ button:active{box-shadow:0 0 14px #ff5a1f}
 .rastro{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 .paso{position:absolute;width:9px;height:9px;border-radius:50%;background:#ffd23a;border:2px solid #1a0500;transform:translate(-50%,-50%);pointer-events:none}
 #wrap img.grupo{position:absolute;width:64px;transform:translate(-50%,-90%);pointer-events:none;filter:drop-shadow(0 0 3px #ffd23a) drop-shadow(0 2px 4px #000)}
+textarea{field-sizing:content;min-height:16em}
 </style>
 </head>
 <body>
@@ -101,7 +102,7 @@ function render(){
    <div class="bar"><select data-e="c" aria-label="Categoría">${CATS.map(c=>`<option ${c==e.c?'selected':''}>${c}`).join('')}</select></div>
    <textarea data-e="x" rows="16" placeholder="Escribe aquí..." aria-label="Texto">${esc(e.x)}</textarea>`}
   else app.innerHTML=`<div class="bar">${CATS.map(c=>btn('cat',c,c,c==cat?'p':'')).join('')}</div><div class="bar">${btn('adde','Nueva entrada')}</div>`+
-   (S.d.filter(e=>e.c==cat).map(e=>`<div class="card" data-a="edit" data-x="${e.id}" role="button" tabindex="0"><b>${esc(e.t||'Sin título')}</b><br>${esc((e.x||'').slice(0,90))}</div>`).join('')||'<p>Aún no hay entradas en esta sección.</p>');
+   (S.d.filter(e=>e.c==cat).map(e=>`<div class="card" data-a="edit" data-x="${e.id}" role="button" tabindex="0"><b>${esc(e.t||'Sin título')}</b></div>`).join('')||'<p>Aún no hay entradas en esta sección.</p>');
  }
  if(view=='map')drawMap();
 }
