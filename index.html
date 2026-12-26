@@ -57,11 +57,15 @@ button:active{box-shadow:0 0 14px #ff5a1f}
 #wrap img.grupo{position:absolute;width:64px;transform:translate(-50%,-90%);pointer-events:none;filter:drop-shadow(0 0 3px #ffd23a) drop-shadow(0 2px 4px #000)}
 textarea{field-sizing:content;min-height:16em}
 #back{background:linear-gradient(#c8861c,#6e4208);border-color:#ffd27a;color:#fff4d8;font-weight:bold}
-button[data-a=clear],button[data-a=adde],button[data-a=adds],button[data-a=list]{background:linear-gradient(#70286e,#32092f);border-color:#c77ac0;color:#ffe6fb}
+button[data-a=clear],button[data-a=adde],button[data-a=adds],button[data-a=list],button[data-a=addo]{background:linear-gradient(#70286e,#32092f);border-color:#c77ac0;color:#ffe6fb}
 .copias{justify-content:center;margin-top:28px}
 .copias button,.copias .file{background:linear-gradient(#1d6660,#0a2b29);border-color:#6fc2b4;color:#e2fff9}
 .campo{display:block;margin-bottom:8px;color:var(--gold)}.campo textarea{min-height:5em}
 .hechizo{width:100%;text-align:left;font-weight:bold}.hechizo[aria-expanded=true]{margin-bottom:10px}
+.dmg{flex-wrap:wrap}.dmg{justify-content:flex-end}.dmg button{flex:0 0 auto;min-height:36px;padding:4px 14px;font-size:.9rem}
+.dmg button[data-a=cura]{background:linear-gradient(#66732e,#333b13);border-color:#a9b765;color:#f3f6da}
+.card.pj{border:3px solid #5f9fd6}.card.pj.turn{border-color:var(--gold)}
+.jug{min-height:36px;padding:4px 12px;font-size:.9rem}.jug[aria-pressed=true]{background:linear-gradient(#2d5f8a,#10283f);border-color:#8fc4ee;color:#eaf6ff}
 </style>
 </head>
 <body>
@@ -82,8 +86,13 @@ let nivel=0,abierto=null;
 const CAMPOS=[['n','Nombre del hechizo'],['t','Tiempo de lanzamiento'],['a','Alcance'],['d','Duración'],['e','Efectos']];
 const conjuros=()=>`<div class="bar">${NIVELES.map((n,i)=>btn('nivel',n,i,i==nivel?'p':'')).join('')}</div><div class="bar">${btn('adds','Agregar')}</div>`+
  (S.s.filter(h=>h.l==nivel).sort((p,q)=>(p.n||'Sin nombre').localeCompare(q.n||'Sin nombre','es',{sensitivity:'base',numeric:true})).map(h=>`<div class="card"><button class="hechizo" data-a="abre" data-x="${esc(h.id)}" aria-expanded="${h.id==abierto}">${h.id==abierto?'▾':'▸'} ${esc(h.n||'Sin nombre')}</button>${h.id!=abierto?'':CAMPOS.map(([k,l])=>`<label class="campo">${l}${k=='e'?`<textarea rows="3" data-s="${esc(h.id)}" data-k="${k}">${esc(h[k])}</textarea>`:`<input data-s="${esc(h.id)}" data-k="${k}" value="${esc(h[k])}">`}</label>`).join('')+btn('dels','Borrar hechizo',esc(h.id))}</div>`).join('')||'<p>No hay hechizos de este nivel. Pulsa «Agregar».</p>');
-const CATS=['Historia','Personajes','NPCs','Enemigos','Lugares','Objetos','Otros'];
-let S={c:[],turn:0,ronda:1,d:[],m:[],g:[],s:[]},view='menu',cat='Historia',open=null,zoom=1,placing=false,pin=null;
+const foto=c=>JSON.stringify({v:c.v,dmg:c.dmg,dead:!!c.dead,ask:!!c.ask,e:c.e});
+const deshacer=()=>{let h;while((h=S.h.pop())){const c=S.c.find(c=>c.id==h.id);if(!c)continue;
+ const antes=JSON.parse(h.antes),despues=JSON.parse(h.despues),estado=c.e;Object.assign(c,{dmg:{}},antes);if(estado!==despues.e)c.e=estado;return}};
+let obj=null;
+const mochila=()=>`<div class="bar">${btn('addo','Agregar+')}</div>`+(S.o.slice().sort((p,q)=>(p.n||'Sin nombre').localeCompare(q.n||'Sin nombre','es',{sensitivity:'base',numeric:true})).map(o=>`<div class="card"><button class="hechizo" data-a="obj" data-x="${esc(o.id)}" aria-expanded="${o.id==obj}">${o.id==obj?'▾':'▸'} ${esc(o.n||'Sin nombre')}${o.q>1?' ×'+esc(o.q):''}</button>${o.id!=obj?'':`<label class="campo">Nombre<input data-o="${esc(o.id)}" data-k="n" value="${esc(o.n)}"></label><label class="campo">Cantidad<input type="number" inputmode="numeric" min="0" data-o="${esc(o.id)}" data-k="q" value="${esc(o.q)}"></label><label class="campo">Descripción<textarea data-o="${esc(o.id)}" data-k="x">${esc(o.x)}</textarea></label>${btn('delo','Borrar objeto',esc(o.id))}`}</div>`).join('')||'<p>La mochila está vacía. Pulsa «Agregar+».</p>');
+const CATS=['Historia','Personajes','NPCs','Enemigos','Lugares','Equipo','Otros'];
+let S={c:[],turn:0,ronda:1,d:[],m:[],g:[],s:[],h:[],o:[]},view='menu',cat='Historia',open=null,zoom=1,placing=false,pin=null;
 const fail=()=>$('#msg').textContent='No se puede guardar en este navegador: usa «Exportar copia» antes de cerrar.';
 try{S=Object.assign(S,JSON.parse(localStorage.getItem('avernus')||'{}'))}catch(e){fail()}
 const save=()=>{try{localStorage.setItem('avernus',JSON.stringify(S))}catch(e){fail()}};
@@ -92,17 +101,19 @@ const esc=t=>String(t??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&g
 const btn=(a,t,x='',cls='')=>`<button data-a="${a}" data-x="${x}" class="${cls}">${t}</button>`;
 
 function render(){
+ S.d.forEach(e=>{if(e.c=='Objetos')e.c='Equipo'});
  $('#back').hidden=view=='menu';$('header').hidden=view=='menu';
- $('#title').textContent={menu:'Avernus',c:'Combates',sp:'Mis conjuros',d:'Diario',map:'Mapa'}[view];
- if(view=='menu')app.innerHTML=`<nav class="menu"><h2 class="titulo">Avernus</h2>${btn('go','Combates','c')}${btn('go','Mis conjuros','sp')}${btn('go','Diario','d')}${btn('go','Mapa','map')}</nav>
+ $('#title').textContent={menu:'Avernus',c:'Combates',sp:'Mis conjuros',mo:'Mochila',d:'Diario',map:'Mapa'}[view];
+ if(view=='menu')app.innerHTML=`<nav class="menu"><h2 class="titulo">Avernus</h2>${btn('go','Combates','c')}${btn('go','Mis conjuros','sp')}${btn('go','Mochila','mo')}${btn('go','Diario','d')}${btn('go','Mapa','map')}</nav>
   <div class="bar copias">${btn('export','Exportar copia')}<label class="file">Importar copia<input type="file" id="imp" accept=".json" hidden></label></div>`;
- if(view=='c')app.innerHTML=`<div class="bar">${btn('addc','Añadir combatiente','','p')}${btn('sort','Ordenar por iniciativa')}${btn('next','Siguiente turno')}${btn('clear','Vaciar combate')}</div>
-  <p>Ronda ${S.ronda}</p>`+(S.c.map((c,i)=>`<div class="card ${i==S.turn?'turn':''} ${c.dead?'dead':''}">
+ if(view=='c')app.innerHTML=`<div class="bar">${btn('addc','Añadir combatiente','','p')}${btn('sort','Ordenar por iniciativa')}${btn('next','Siguiente turno')}${S.h.length?btn('deshacer','↶ Deshacer'):''}${btn('clear','Vaciar combate')}</div>
+  <p>Ronda ${S.ronda}</p>`+(S.c.map((c,i)=>`<div class="card ${i==S.turn?'turn':''} ${c.dead?'dead':''} ${c.pj?'pj':''}">
   <div class="row">${c.dead?'<span class="skull" role="img" aria-label="Muerto">💀</span>':''}<input data-c="${i}" data-k="n" value="${esc(c.n)}" placeholder="Nombre" aria-label="Nombre">${btn('delc','✕',i)}</div>
+  <div class="row"><button class="jug" data-a="pj" data-x="${i}" aria-pressed="${!!c.pj}">🛡 Jugador</button></div>
   <div class="row">${btn('hp','−',i+':-1')}<label>Vida<input type="number" data-c="${i}" data-k="v" value="${esc(c.v)}"></label>${btn('hp','+',i+':1')}
   <label>Iniciativa<input type="number" data-c="${i}" data-k="i" value="${esc(c.i)}"></label></div>
   <input list="st" data-c="${i}" data-k="e" value="${esc(c.e)}" placeholder="Estado" aria-label="Estado">
-  <div class="row dmg"><input type="number" inputmode="numeric" min="1" data-c="${i}" data-k="q" value="${esc(c.q)}" placeholder="Daño" aria-label="Daño recibido"><select data-c="${i}" data-k="t" aria-label="Tipo de daño">${TIPOS.map(t=>`<option ${t==c.t?'selected':''}>${t}`).join('')}</select>${btn('dmg','Aplicar',i,'p')}</div>
+  <div class="row dmg"><input type="number" inputmode="numeric" min="1" data-c="${i}" data-k="q" value="${esc(c.q)}" placeholder="Cantidad" aria-label="Cantidad"><select data-c="${i}" data-k="t" aria-label="Tipo de daño">${TIPOS.map(t=>`<option ${t==c.t?'selected':''}>${t}`).join('')}</select>${btn('dmg','Dañar',i,'p')}${btn('cura','Curar',i)}</div>
   ${c.ask?`<p><b>${esc(c.n||'Este combatiente')} está a 0 de vida. ¿Está muerto?</b></p><div class="bar">${btn('si','Sí',i,'p')}${btn('no','No',i)}</div>`:''}
   ${c.dead?resumen(c):''}</div>`).join('')||'<p>No hay combatientes. Añade el primero.</p>');
  if(view=='d'){
@@ -116,6 +127,7 @@ function render(){
    (S.d.filter(e=>e.c==cat).sort((p,q)=>(p.t||'Sin título').localeCompare(q.t||'Sin título','es',{sensitivity:'base',numeric:true})).map(e=>`<div class="card" data-a="edit" data-x="${e.id}" role="button" tabindex="0"><b>${esc(e.t||'Sin título')}</b></div>`).join('')||'<p>Aún no hay entradas en esta sección.</p>');
  }
  if(view=='sp')app.innerHTML=conjuros();
+ if(view=='mo')app.innerHTML=mochila();
  if(view=='map')drawMap();
 }
 
@@ -157,17 +169,26 @@ app.onclick=ev=>{
  if(a=='go'){view=x;open=null;placing=false}
  if(a=='addc')S.c.push({n:'',v:'',i:'',e:''});
  if(a=='delc'){if(!armed(b))return;S.c.splice(+x,1);if(+x<S.turn)S.turn--;if(S.turn>=S.c.length)S.turn=0}
+ let cc,prev;if(['hp','dmg','cura','si'].includes(a)){cc=S.c[parseInt(x)];cc.id||=id();cc.dmg={...cc.dmg};prev=foto(cc)}
+ if(a=='deshacer')deshacer();
+ if(a=='cura'){const q=Math.floor(+cc.q);if(!(q>0))return;
+  if(cc.v===''){$('#msg').textContent='Pon primero la vida del combatiente.';return}
+  $('#msg').textContent='';cc.v=+cc.v+q;cc.q='';check(cc)}
  if(a=='hp'){const[i,n]=x.split(':');S.c[i].v=(+S.c[i].v||0)+ +n;check(S.c[i])}
  if(a=='dmg'){const c=S.c[x],q=Math.floor(+c.q);if(!(q>0))return;
   if(c.v===''){$('#msg').textContent='Pon primero la vida del combatiente.';return}
   $('#msg').textContent='';const t=c.t||TIPOS[0];c.dmg=c.dmg||{};c.dmg[t]=(c.dmg[t]||0)+q;c.v=+c.v-q;c.q='';check(c)}
  if(a=='si'){const c=S.c[x];c.dead=true;c.ask=false;c.e='Muerto'}
  if(a=='no')S.c[x].ask=false;
+ if(a=='pj')S.c[x].pj=!S.c[x].pj;
  if(a=='sort'){S.c.sort((p,q)=>(+q.i||0)-(+p.i||0));S.turn=0}
  if(a=='next'&&S.c.length){S.turn=(S.turn+1)%S.c.length;if(!S.turn)S.ronda++}
- if(a=='clear'){if(!armed(b))return;S.c=[];S.turn=0;S.ronda=1}
+ if(a=='clear'){if(!armed(b))return;S.c=S.c.filter(c=>c.pj);S.c.forEach(c=>{c.i='';c.q='';if(!c.dead)c.dmg={}});S.turn=0;S.ronda=1;S.h=[]}
  if(a=='cat')cat=x;
  if(a=='nivel')nivel=+x;
+ if(a=='addo'){obj=id();S.o.push({id:obj,q:1})}
+ if(a=='obj')obj=obj==x?null:x;
+ if(a=='delo'){if(!armed(b))return;S.o=S.o.filter(o=>o.id!=x)}
  if(a=='adds'){abierto=id();S.s.push({id:abierto,l:nivel})}
  if(a=='abre')abierto=abierto==x?null:x;
  if(a=='dels'){if(!armed(b))return;S.s=S.s.filter(h=>h.id!=x)}
@@ -185,11 +206,13 @@ app.onclick=ev=>{
  if(a=='newlink'){const e=entry('Lugares');S.m.find(m=>m.id==pin).e=e.id;open=e.id;cat='Lugares';view='d'}
  if(a=='export'){const u=URL.createObjectURL(new Blob([JSON.stringify(S)],{type:'application/json'}));
   const l=document.createElement('a');l.href=u;l.download='avernus-copia.json';l.click();return}
+ if(prev&&prev!=foto(cc))S.h=[...S.h.slice(-29),{id:cc.id,antes:prev,despues:foto(cc)}];
  save();render()};
 app.onkeydown=ev=>{if(ev.key=='Enter'&&ev.target.matches('.card[data-a]'))ev.target.click()};
 app.oninput=ev=>{const t=ev.target,d=t.dataset;
  if(d.c)S.c[d.c][d.k]=t.value;
  if(d.s)S.s.find(h=>h.id==d.s)[d.k]=t.value;
+ if(d.o)S.o.find(o=>o.id==d.o)[d.k]=t.value;
  if(d.e)S.d.find(e=>e.id==open)[d.e]=t.value;
  save()};
 app.onchange=async ev=>{const t=ev.target,f=t.files?.[0];
