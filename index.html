@@ -102,7 +102,7 @@ const ELFO='data:image/webp;base64,UklGRvTIAQBXRUJQVlA4WAoAAAAQAAAAzwIAzwIAQUxQS
 
 /* ===== base ===== */
 const $=s=>document.querySelector(s),app=$('#app');
-const VERSION='2.0';
+const VERSION='2.2';
 
 /* ===== datos ===== */
 let S={c:[],turn:0,ronda:1,d:[],m:[],g:[],s:[],h:[],o:[],r:{},pj:{n:'',l:1,a:{},k:{}}},view='menu',cat='Historia',open=null,zoom=1,placing=false,pin=null;
@@ -226,6 +226,24 @@ function huevo(){if($('#huevo'))return;
  const e=HUEVOS[i],h=document.createElement('button');h.id='huevo';h.innerHTML=`<span>${e.txt}</span><img src="${e.img}" alt="${e.alt}">`;
  h.onclick=()=>h.remove();document.body.append(h);navigator.vibrate?.(120)}
 
+/* ===== fabrica ===== */
+/* Entradas de fábrica: [id fijo, sección, título, texto]. Se cargan una sola vez en cada móvil.
+   Para añadir más, usa un id nuevo (solo letras y números) y no cambies los anteriores. */
+const FABRICA=[
+['fgracet','NPCs','Discípulo de Gracet','Viste túnicas caras, joyas de oro y platino.\nSe dedica a buscar tratos para Gracet.\nConoce la debilidad de Gracet.'],
+['fgamelon','NPCs','Gamelón','Hoplita aliado'],
+['fdama','NPCs','La Dama','Pertenece a un linaje de guerreros ancestrales.'],
+['fmalebor','NPCs','Malebor','Poderoso personaje que nos salvó de la muerte en una emboscada.'],
+['fmileo','NPCs','Mileo','Hoplita aliado'],
+['fnieta','NPCs','Nieta de Zéblor','Fue secuestrada por Zarco, Minzara, Kamul y Azok.\nDespués de ser liberada hizo de guía para el grupo. Ayudó a encontrar el templo del bosque podrido.'],
+['fteseo','NPCs','Teseo','Hoplita aliado'],
+['fvirgilio','NPCs','Virgilio','Reclutó a los personajes para iniciar la historia.\nMucho texto.'],
+['fzeblor','NPCs','Zéblor','Anciano tiefling. Herrero experimentado.\nFortalece al grupo mediante un poder telequinético.']];
+function sembrar(){S.fab||=[];let n=0;
+ for(const[i,c,t,x]of FABRICA){if(S.fab.includes(i))continue;const e={id:i,c,t,x};
+  if(!S.d.some(d=>d.id==i))S.d.push(e);S.r[i]=huella(e);S.fab.push(i);n++}
+ if(n)save()}
+
 /* ===== app ===== */
 function render(){
  (S.pj.arm||[]).forEach(w=>{if(w.y===undefined)w.y=w.x??''});
@@ -234,7 +252,7 @@ function render(){
  S.d.forEach(e=>{if(e.c=='Objetos')e.c='Equipo'});
  $('#back').hidden=view=='menu';$('header').hidden=view=='menu';
  $('#title').textContent={menu:'Avernus',c:'Combates',sp:'Mis conjuros',mo:'Mochila',pj:'Mi PJ',d:'Diario',map:'Mapa'}[view];
- if(view=='menu')app.innerHTML=pend?`<p>¿Cómo quieres importar la copia?</p><div class="menu">${btn('anadir','Añadir novedades')}${btn('reemplazar','Reemplazar todo')}${btn('cancelar','Cancelar')}</div>`:`<nav class="menu"><h2 class="titulo">Avernus</h2>${btn('go','Combates','c')}${btn('go','Mi PJ','pj')}${btn('go','Mis conjuros','sp')}${btn('go','Mochila','mo')}${btn('go','Diario','d')}${btn('go','Mapa','map')}</nav>
+ if(view=='menu')app.innerHTML=pend?`<p>¿Cómo quieres importar la copia?</p><div class="menu">${btn('anadir','Añadir novedades')}${btn('reemplazar','Reemplazar todo')}${btn('cancelar','Cancelar')}</div>`:`<nav class="menu"><h2 class="titulo">Avernus</h2>${btn('go','Combates','c')}${btn('go','Mi PJ','pj')}${btn('go','Mis conjuros','sp')}${btn('go','Diario','d')}${btn('go','Mapa','map')}</nav>
   <div class="bar copias">${btn('export','Exportar copia')}<label class="file">Importar copia<input type="file" id="imp" accept=".json" hidden></label></div><p class="version">Versión ${VERSION}</p>`;
  if(view=='c')app.innerHTML=`<div class="bar">${btn('addc','Añadir combatiente','','p')}${btn('mipj','Añadir mi PJ')}${btn('sort','Ordenar por iniciativa')}${btn('next','Siguiente turno')}${S.h.length?btn('deshacer','↶ Deshacer'):''}${btn('clear','Vaciar combate')}</div>
   <p>Ronda ${S.ronda}</p>`+(S.c.map((c,i)=>`<div class="card ${i==S.turn?'turn':''} ${c.dead?'dead':''} ${c.pj?'pj':''}">
@@ -261,9 +279,9 @@ function render(){
  if(view=='d'&&!open){app.insertAdjacentHTML('afterbegin',`<input type="search" id="q" value="${esc(q)}" placeholder="Buscar en todo el Diario" aria-label="Buscar" style="margin-top:12px"><div id="res"></div>`);busca()}
  if(view=='menu'&&!pend){if(!S.desde){S.desde=Date.now();save()}const dias=Math.floor((Date.now()-(S.copia||S.desde))/864e5);
   if(dias>=7&&(S.d.length||S.o.length||S.s.length||S.c.length||S.pj.n))app.insertAdjacentHTML('beforeend',`<p class="card" id="aviso">⚠ Llevas ${dias} días sin guardar una copia. Pulsa «Exportar copia».</p>`)}
- if(view=='pj')app.innerHTML=`<div class="bar">${['Ficha','Armas'].map((n,i)=>btn('pjtab',n,i,i==pjtab?'p':'')).join('')}</div>`+(pjtab?armas():ficha());
+ if(view=='pj')app.innerHTML=`<div class="bar">${['Ficha','Armas','Mochila'].map((n,i)=>btn('pjtab',n,i,i==pjtab?'p':'')).join('')}</div>`+[ficha,armas,mochila][pjtab]();
  if(view=='sp')app.innerHTML=conjuros();
- if(view=='mo')app.innerHTML=mochila();
+
  if(view=='map')drawMap();
 }
 app.onclick=ev=>{
@@ -358,6 +376,7 @@ app.onchange=async ev=>{const t=ev.target,f=t.files?.[0];
  if(t.id=='sel'){S.m.find(m=>m.id==pin).e=t.value;save();render()}
  if(t.id=='imp'&&f){try{if(f.size>5e6)throw 0;pend=limpia(JSON.parse(await f.text()));$('#msg').textContent='';render()}catch(e){$('#msg').textContent='Ese archivo no es una copia válida de Avernus.'}t.value=''}};
 $('#back').onclick=()=>{view='menu';open=null;placing=false;moving=false;render()};
+sembrar();
 render();
 /* Botón atrás del móvil */
 let donde='menu|';
