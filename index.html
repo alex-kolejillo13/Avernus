@@ -102,7 +102,7 @@ const ELFO='data:image/webp;base64,UklGRvTIAQBXRUJQVlA4WAoAAAAQAAAAzwIAzwIAQUxQS
 
 /* ===== base ===== */
 const $=s=>document.querySelector(s),app=$('#app');
-const VERSION='2.2';
+const VERSION='2.3';
 
 /* ===== datos ===== */
 let S={c:[],turn:0,ronda:1,d:[],m:[],g:[],s:[],h:[],o:[],r:{},pj:{n:'',l:1,a:{},k:{}}},view='menu',cat='Historia',open=null,zoom=1,placing=false,pin=null;
@@ -238,9 +238,53 @@ const FABRICA=[
 ['fnieta','NPCs','Nieta de Zéblor','Fue secuestrada por Zarco, Minzara, Kamul y Azok.\nDespués de ser liberada hizo de guía para el grupo. Ayudó a encontrar el templo del bosque podrido.'],
 ['fteseo','NPCs','Teseo','Hoplita aliado'],
 ['fvirgilio','NPCs','Virgilio','Reclutó a los personajes para iniciar la historia.\nMucho texto.'],
-['fzeblor','NPCs','Zéblor','Anciano tiefling. Herrero experimentado.\nFortalece al grupo mediante un poder telequinético.']];
+['fzeblor','NPCs','Zéblor','Anciano tiefling. Herrero experimentado.\nFortalece al grupo mediante un poder telequinético.'],
+['fene1','Enemigos','Ázok','Bárbaro Semiorco. Mercenario.\nSecuestró a la nieta de Zéblor.'],
+['fene2','Enemigos','Bálor',''],
+['fene3','Enemigos','Cambión','Resistente a Veneno.'],
+['fene4','Enemigos','Criatura de la noche',''],
+['fene5','Enemigos','Demonio',''],
+['fene6','Enemigos','Desangradores de Orkus','Guerreros más feroces del inframundo.\nObedecen a Orkus.'],
+['fene7','Enemigos','Dettla Van Ereten','Maestro vampiro del plano de Inistrad.\nUno de los primeros del linaje vampírico, creado por Mirkul.\nManipulación de la magia oscura.'],
+['fene8','Enemigos','Dragón Valrax','Gigantesco dragón que busca aniquilarnos.'],
+['fene9','Enemigos','Espectador','Aberración monstruosa que guarda la cima del templo hoplita.\nLanza rayos que asustan, petrifican y/o envenenan.'],
+['fene10','Enemigos','Glasja','Procede del plano elemental del hielo.\nManipulación del hielo.\nTiene 2 hermanas, Queresha y Urdia.'],
+['fene11','Enemigos','Gólem mecha','Gólem de hierro encontrado en las ruinas hoplitas.\nEquipado con lanzallamas y ballesta semiautomática.\nDentro guardaba una gema.'],
+['fene12','Enemigos','Gracet','Se ubica en el Castillo oscuro.\nHijo de Mephistóteles. Su espada es capaz de quebrar a cualquiera.\nImparcial en la guerra de su padre.\nSe puede negociar con él, puede ser un valioso aliado o la peor maldición.\nUn discípulo suyo puede mediar en la negociación.'],
+['fene13','Enemigos','Kamul','Paladín Dracónido. Mercenario.\nSecuestró a la nieta de Zéblor.'],
+['fene14','Enemigos','Kratos','Lord de los hoplitas.\nGuarda el templo en ruinas de los hoplitas.'],
+['fene15','Enemigos','Malformación vampírica','Suelen acompañar a su señor Dettla Van Ereten.'],
+['fene16','Enemigos','Mephistóteles','Gran rey de los demonios.\nInmune a los críticos.\nTiene un hijo llamado Gracet.\nUtiliza el control mental y los poderes ilusorios.'],
+['fene17','Enemigos','Minzara','Hechicera Humana. Mercenaria.\nSecuestró a la nieta de Zéblor.'],
+['fene18','Enemigos','Mírkul','Nigromante supremo.\nEn la guerra de la cólera se enfrentó a uno de los doce sabios de Ao y lo derrotó.\nSe ubica en la Fortaleza oscura.'],
+['fene19','Enemigos','Muerto viviente',''],
+['fene20','Enemigos','Orkus','Señor de la sangre y la matanza. Poco inteligente, odia hablar y las palabras.\nSe ubica en el coliseo.\nNo le gusta que le hablen de la dama que Mephistóteles mandó secuestrar, entra en cólera infinita. Guarda su alma y cuerpo con recelo.\nCuanto más tiempo pasa en batalla, más poderoso se vuelve.'],
+['fene21','Enemigos','Perro infernal','Absorbe el fuego'],
+['fene22','Enemigos','Queresha','Especialista en veneno y putrefacción.\nDominio de las plantas y los insectos.\nTiene 2 hermanas Glasja y Urdia.'],
+['fene23','Enemigos','Súcubo','Se dedican a darle placer a Gracet.'],
+['fene24','Enemigos','Urdia','Marilith con 6 brazos, empuña espadas y las cubre de veneno o ácido.\nParte inferior del cuerpo en forma de serpiente.\nMuy inteligente. Domina el cambio de forma. Muy hábil con las maldiciones.'],
+['fene25','Enemigos','Vampiro','Suelen acompañar a su señor Dettla Van Ereten.'],
+['fene26','Enemigos','Zarco','Explorador Drow. Mercenario.\nSecuestró a la nieta de Zéblor.\nSe convierte en demonio en su 2ª fase.'],
+['flug1','Lugares','Bosque putrefacto','Lugar donde se escondía Queresha y su séquito.\nHay insectos gigantes y demonios.'],
+['flug2','Lugares','Castillo oscuro de Gracet','Está al este del Coliseo.\nLo habita Gracet con su séquito de súcubos.'],
+['flug3','Lugares','Coliseo de Orkus','Lugar que habita Orkus.\nSolo entran aquellos que demuestran merecerlo.\nExiste un arsenal de armas ilimitadas bajo la tutela de Orkus.\nCustodiado por desangradores de Orkus.'],
+['flug4','Lugares','El puente','Famoso lugar donde nunca ocurrió nada.\nSolo es un puente.'],
+['flug5','Lugares','Fortaleza oscura de Mírkul','Hay muertos vivientes y criaturas de la noche que sirven a Mírkul.\nGran laberinto con exquisitos tesoros custodiado por Dettla van Ereten.'],
+['flug6','Lugares','Pirámide de Queresha','Ubicada en el bosque putrefacto.'],
+['flug7','Lugares','Poblado Tiefling','Cabañas, gente dolorida y llorando.\nLugar donde encontramos a Zéblor.'],
+['flug8','Lugares','Templo en ruinas de Hoplitas','Un templo hoplita del plano de Theros en ruinas.\nGólem de hierro. Lord de los Hoplitas. Un Espectador que petrifica a sus enemigos.'],
+['fper1','Personajes','Estrégobor','Hechicero Humano.\nUsa sus potentes hechizos para recibir counters. Cuando acierta, arrasa con todo.\nPersonaje de Uve.'],
+['fper2','Personajes','Fermín Jr.','Pícaro Elfo.\nHijo del legendario Fermín. Usa sus dagas y arco para matar. Le gusta lo ajeno.\nPersonaje de Cristian.'],
+['fper3','Personajes','Firehammer','Guerrero Enano.\nUsa la fuerza bruta para aniquilar enemigos.\nPersonaje de Javi.'],
+['fper4','Personajes','Kael','Paladín Tiefling.\nUsa un espadón y su escudo para destrozar a los enemigos.\nPersonaje de Alexis.'],
+['fper5','Personajes','Maquiavelus','Clérigo Humano.\nUsa magia curativa y magia destructiva. Tiene un gato.\nPersonaje de Marcos.'],
+['fper6','Personajes','Suotonk','Explorador-pícaro Drow.\nUsa las cimitarras para acabar con los enemigos. Es muy sigiloso, mucho...\nPersonaje de Tous.'],
+['fper7','Personajes','Varis (el ciego)','Monje Humano, ciego.\nUsa sus puños y la filosofía para derrotar a sus enemigos.\nPersonaje de Álex.'],
+['fhis1','Historia','Puto Virgilio...','Un poderoso semidios llamado Virgilio los convocó a todos para derrotar al dueño y señor del plano del Averno, MEPHISTÓTELES. Lucharon contra los primeros perros infernales y cambiones. Al final de la sesión, Virgilio los guio hasta la entrada de una cueva misteriosa.',1],
+['fhis2','Historia','Golem-Megazord','En esta sesión el grupo se enfrentó a un laberinto de piedra. Eran unas antiguas ruinas hoplitas llenas de murales y trampas. El clímax llegó con un gólem de hierro mecánico equipado con un lanzallamas y una ballesta semiautomática. Al derrotarlo pudieron pasar al siguiente piso.',2],
+['fhis3','Historia','Kratos y el Espectador','En esta sesión accedieron al nivel superior del templo hoplita. Les esperaba un combate épico contra el Lord de los hoplitas (Kratos); al matarlo y avanzar descubrieron al verdadero jefe del templo, un poderoso Espectador.',3]];
 function sembrar(){S.fab||=[];let n=0;
- for(const[i,c,t,x]of FABRICA){if(S.fab.includes(i))continue;const e={id:i,c,t,x};
+ for(const[i,c,t,x,s]of FABRICA){if(S.fab.includes(i))continue;const e={id:i,c,t,x,...(s?{s}:{})};
   if(!S.d.some(d=>d.id==i))S.d.push(e);S.r[i]=huella(e);S.fab.push(i);n++}
  if(n)save()}
 
