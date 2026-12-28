@@ -58,7 +58,7 @@ button:active{box-shadow:0 0 14px #ff5a1f}
 #wrap img.grupo{position:absolute;width:64px;transform:translate(-50%,-90%);pointer-events:none;filter:drop-shadow(0 0 3px #ffd23a) drop-shadow(0 2px 4px #000)}
 textarea{field-sizing:content;min-height:16em}
 #back{background:linear-gradient(#c8861c,#6e4208);border-color:#ffd27a;color:#fff4d8;font-weight:bold}
-button[data-a=clear],button[data-a=adde],button[data-a=adds],button[data-a=list],button[data-a=addo]{background:linear-gradient(#70286e,#32092f);border-color:#c77ac0;color:#ffe6fb}
+button[data-a=clear],button[data-a=adde],button[data-a=adds],button[data-a=list],button[data-a=addo],button[data-a=addw]{background:linear-gradient(#70286e,#32092f);border-color:#c77ac0;color:#ffe6fb}
 .copias{justify-content:center;margin-top:28px}
 .copias button,.copias .file{background:linear-gradient(#1d6660,#0a2b29);border-color:#6fc2b4;color:#e2fff9}
 .campo{display:block;margin-bottom:8px;color:var(--gold)}.campo textarea{min-height:5em}
@@ -102,11 +102,11 @@ const ELFO='data:image/webp;base64,UklGRvTIAQBXRUJQVlA4WAoAAAAQAAAAzwIAzwIAQUxQS
 
 /* ===== base ===== */
 const $=s=>document.querySelector(s),app=$('#app');
-const VERSION='2.3';
+const VERSION='2.5';
 
 /* ===== datos ===== */
 let S={c:[],turn:0,ronda:1,d:[],m:[],g:[],s:[],h:[],o:[],r:{},pj:{n:'',l:1,a:{},k:{}}},view='menu',cat='Historia',open=null,zoom=1,placing=false,pin=null;
-const fail=()=>$('#msg').textContent='No se puede guardar en este navegador: usa «Exportar copia» antes de cerrar.';
+const fail=()=>$('#msg').textContent='No se puede guardar en este navegador: usa «Guardar» antes de cerrar.';
 try{S=Object.assign(S,JSON.parse(localStorage.getItem('avernus')||'{}'))}catch(e){fail()}
 const save=()=>{try{localStorage.setItem('avernus',JSON.stringify(S))}catch(e){fail()}};
 const id=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,5);
@@ -136,20 +136,20 @@ const calcula=()=>{$('#bc').textContent=signo(comp());app.querySelectorAll('[dat
 let pjtab=0,arma=null;
 const cifra=w=>{const v=S.pj.a[w.at||'FUE'],m=v===''||v==null?0:Math.floor((v-10)/2),x=+w.x||0,d=m+(+w.y||0);
  return{atq:signo(m+x+(w.comp?comp():0)),dano:(w.dado||'—')+(d?' '+signo(d):'')}};
-const armas=()=>`<div class="bar">${btn('addw','Agregar+')}</div>`+((S.pj.arm||[]).map(w=>{const c=cifra(w),id_=esc(w.id),campo=(k,l,extra='')=>`<label class="campo">${l}<input data-w="${id_}" data-k="${k}" value="${esc(w[k])}" ${extra}></label>`,lista=(k,l,o)=>`<label class="campo">${l}<select data-w="${id_}" data-k="${k}" style="width:100%">${o.map(v=>`<option ${v==w[k]?'selected':''}>${v}`).join('')}</select></label>`;
+const armas=()=>`<div class="bar">${btn('addw','Añadir+')}</div>`+((S.pj.arm||[]).map(w=>{const c=cifra(w),id_=esc(w.id),campo=(k,l,extra='')=>`<label class="campo">${l}<input data-w="${id_}" data-k="${k}" value="${esc(w[k])}" ${extra}></label>`,lista=(k,l,o)=>`<label class="campo">${l}<select data-w="${id_}" data-k="${k}" style="width:100%">${o.map(v=>`<option ${v==w[k]?'selected':''}>${v}`).join('')}</select></label>`;
  return`<div class="card"><button class="hechizo" data-a="arma" data-x="${id_}" aria-expanded="${w.id==arma}">${w.id==arma?'▾':'▸'} ${esc(w.n||'Sin nombre')} · ${c.atq} · ${esc(c.dano)}</button>${w.id!=arma?'':`<div class="comb"><div>Ataque<output id="atq">${c.atq}</output></div><div style="grid-column:span 2">Daño<output id="dan">${esc(c.dano)}</output></div></div>`+
- campo('n','Nombre')+lista('at','Característica',Object.keys(HAB))+`<label class="hab"><input type="checkbox" data-w="${id_}" data-k="comp" ${w.comp?'checked':''}><span>Competente con el arma</span></label>`+campo('x','Bonificador a impactar','type="number"')+campo('y','Bonificador al daño','type="number"')+campo('dado','Dados de daño (ej. 1d8)')+lista('tipo','Tipo de daño',TIPOS)+campo('notas','Notas (alcance, propiedades)')+btn('delw','Borrar arma',id_)}</div>`}).join('')||'<p>No hay armas. Pulsa «Agregar+».</p>');
+ campo('n','Nombre')+lista('at','Característica',Object.keys(HAB))+`<label class="hab"><input type="checkbox" data-w="${id_}" data-k="comp" ${w.comp?'checked':''}><span>Competente con el arma</span></label>`+campo('x','Bonificador a impactar','type="number"')+campo('y','Bonificador al daño','type="number"')+campo('dado','Dados de daño (ej. 1d8)')+lista('tipo','Tipo de daño',TIPOS)+campo('notas','Notas (alcance, propiedades)')+btn('delw','Borrar arma',id_)}</div>`}).join('')||'<p>No hay armas. Pulsa «Añadir+».</p>');
 
 /* ===== conjuros ===== */
 const NIVELES=['Trucos','Nvl.1','Nvl.2','Nvl.3','Nvl.4','Nvl.5','Nvl.6 o +'];
 let nivel=0,abierto=null;
 const CAMPOS=[['n','Nombre del hechizo'],['t','Tiempo de lanzamiento'],['a','Alcance'],['d','Duración'],['e','Efectos']];
-const conjuros=()=>`<div class="bar">${NIVELES.map((n,i)=>btn('nivel',n,i,i==nivel?'p':'')).join('')}</div><div class="bar">${btn('adds','Agregar')}</div>`+
- (S.s.filter(h=>h.l==nivel).sort((p,q)=>(p.n||'Sin nombre').localeCompare(q.n||'Sin nombre','es',{sensitivity:'base',numeric:true})).map(h=>`<div class="card"><button class="hechizo" data-a="abre" data-x="${esc(h.id)}" aria-expanded="${h.id==abierto}">${h.id==abierto?'▾':'▸'} ${esc(h.n||'Sin nombre')}</button>${h.id!=abierto?'':CAMPOS.map(([k,l])=>`<label class="campo">${l}${k=='e'?`<textarea rows="3" data-s="${esc(h.id)}" data-k="${k}">${esc(h[k])}</textarea>`:`<input data-s="${esc(h.id)}" data-k="${k}" value="${esc(h[k])}">`}</label>`).join('')+btn('dels','Borrar hechizo',esc(h.id))}</div>`).join('')||'<p>No hay hechizos de este nivel. Pulsa «Agregar».</p>');
+const conjuros=()=>`<div class="bar">${NIVELES.map((n,i)=>btn('nivel',n,i,i==nivel?'p':'')).join('')}</div><div class="bar">${btn('adds','Añadir+')}</div>`+
+ (S.s.filter(h=>h.l==nivel).sort((p,q)=>(p.n||'Sin nombre').localeCompare(q.n||'Sin nombre','es',{sensitivity:'base',numeric:true})).map(h=>`<div class="card"><button class="hechizo" data-a="abre" data-x="${esc(h.id)}" aria-expanded="${h.id==abierto}">${h.id==abierto?'▾':'▸'} ${esc(h.n||'Sin nombre')}</button>${h.id!=abierto?'':CAMPOS.map(([k,l])=>`<label class="campo">${l}${k=='e'?`<textarea rows="3" data-s="${esc(h.id)}" data-k="${k}">${esc(h[k])}</textarea>`:`<input data-s="${esc(h.id)}" data-k="${k}" value="${esc(h[k])}">`}</label>`).join('')+btn('dels','Borrar hechizo',esc(h.id))}</div>`).join('')||'<p>No hay hechizos de este nivel. Pulsa «Añadir+».</p>');
 
 /* ===== mochila ===== */
 let obj=null;
-const mochila=()=>`<div class="bar">${btn('addo','Agregar+')}</div>`+(S.o.slice().sort((p,q)=>(p.n||'Sin nombre').localeCompare(q.n||'Sin nombre','es',{sensitivity:'base',numeric:true})).map(o=>`<div class="card"><button class="hechizo" data-a="obj" data-x="${esc(o.id)}" aria-expanded="${o.id==obj}">${o.id==obj?'▾':'▸'} ${esc(o.n||'Sin nombre')}${o.q>1?' ×'+esc(o.q):''}</button>${o.id!=obj?'':`<label class="campo">Nombre<input data-o="${esc(o.id)}" data-k="n" value="${esc(o.n)}"></label><label class="campo">Cantidad<input type="number" inputmode="numeric" min="0" data-o="${esc(o.id)}" data-k="q" value="${esc(o.q)}"></label><label class="campo">Descripción<textarea data-o="${esc(o.id)}" data-k="x">${esc(o.x)}</textarea></label>${btn('delo','Borrar objeto',esc(o.id))}`}</div>`).join('')||'<p>La mochila está vacía. Pulsa «Agregar+».</p>');
+const mochila=()=>`<div class="bar">${btn('addo','Añadir+')}</div>`+(S.o.slice().sort((p,q)=>(p.n||'Sin nombre').localeCompare(q.n||'Sin nombre','es',{sensitivity:'base',numeric:true})).map(o=>`<div class="card"><button class="hechizo" data-a="obj" data-x="${esc(o.id)}" aria-expanded="${o.id==obj}">${o.id==obj?'▾':'▸'} ${esc(o.n||'Sin nombre')}${o.q>1?' ×'+esc(o.q):''}</button>${o.id!=obj?'':`<label class="campo">Nombre<input data-o="${esc(o.id)}" data-k="n" value="${esc(o.n)}"></label><label class="campo">Cantidad<input type="number" inputmode="numeric" min="0" data-o="${esc(o.id)}" data-k="q" value="${esc(o.q)}"></label><label class="campo">Descripción<textarea data-o="${esc(o.id)}" data-k="x">${esc(o.x)}</textarea></label>${btn('delo','Borrar objeto',esc(o.id))}`}</div>`).join('')||'<p>La mochila está vacía. Pulsa «Añadir+».</p>');
 
 /* ===== diario ===== */
 let q='';
@@ -297,7 +297,7 @@ function render(){
  $('#back').hidden=view=='menu';$('header').hidden=view=='menu';
  $('#title').textContent={menu:'Avernus',c:'Combates',sp:'Mis conjuros',mo:'Mochila',pj:'Mi PJ',d:'Diario',map:'Mapa'}[view];
  if(view=='menu')app.innerHTML=pend?`<p>¿Cómo quieres importar la copia?</p><div class="menu">${btn('anadir','Añadir novedades')}${btn('reemplazar','Reemplazar todo')}${btn('cancelar','Cancelar')}</div>`:`<nav class="menu"><h2 class="titulo">Avernus</h2>${btn('go','Combates','c')}${btn('go','Mi PJ','pj')}${btn('go','Mis conjuros','sp')}${btn('go','Diario','d')}${btn('go','Mapa','map')}</nav>
-  <div class="bar copias">${btn('export','Exportar copia')}<label class="file">Importar copia<input type="file" id="imp" accept=".json" hidden></label></div><p class="version">Versión ${VERSION}</p>`;
+  <div class="bar copias">${btn('export','Guardar')}<label class="file">Importar<input type="file" id="imp" accept=".json" hidden></label></div><p class="version">Versión ${VERSION}</p>`;
  if(view=='c')app.innerHTML=`<div class="bar">${btn('addc','Añadir combatiente','','p')}${btn('mipj','Añadir mi PJ')}${btn('sort','Ordenar por iniciativa')}${btn('next','Siguiente turno')}${S.h.length?btn('deshacer','↶ Deshacer'):''}${btn('clear','Vaciar combate')}</div>
   <p>Ronda ${S.ronda}</p>`+(S.c.map((c,i)=>`<div class="card ${i==S.turn?'turn':''} ${c.dead?'dead':''} ${c.pj?'pj':''}">
   <div class="row">${c.dead?'<span class="skull" role="img" aria-label="Muerto">💀</span>':''}<input data-c="${i}" data-k="n" value="${esc(c.n)}" placeholder="Nombre" aria-label="Nombre">${btn('delc','✕',i)}</div>
@@ -317,12 +317,12 @@ function render(){
    <div class="bar"><select data-e="c" aria-label="Categoría">${CATS.map(c=>`<option ${c==e.c?'selected':''}>${c}`).join('')}</select></div>
    ${e.c=='Historia'?`<label class="campo">Sesión n.º<input type="number" inputmode="numeric" min="1" data-e="s" value="${esc(e.s)}"></label>`:''}
    <textarea data-e="x" rows="16" placeholder="Escribe aquí..." aria-label="Texto">${esc(e.x)}</textarea>`}
-  else app.innerHTML=`<div class="bar">${CATS.map(c=>btn('cat',c,c,c==cat?'p':'')).join('')}</div><div class="bar">${btn('adde','Agregar+')}</div>`+
+  else app.innerHTML=`<div class="bar">${CATS.map(c=>btn('cat',c,c,c==cat?'p':'')).join('')}</div><div class="bar">${btn('adde','Añadir+')}</div>`+
    (S.d.filter(e=>e.c==cat).sort((p,q)=>(cat=='Historia'?(+p.s||1e9)-(+q.s||1e9):0)||(cat=='Historia'?0:(p.t||'Sin título').localeCompare(q.t||'Sin título','es',{sensitivity:'base',numeric:true}))).map(e=>`<div class="card" data-a="edit" data-x="${e.id}" role="button" tabindex="0"><b>${e.c=='Historia'&&e.s?'Sesión '+esc(e.s)+' · ':''}${esc(e.t||'Sin título')}</b></div>`).join('')||'<p>Aún no hay entradas en esta sección.</p>');
  }
  if(view=='d'&&!open){app.insertAdjacentHTML('afterbegin',`<input type="search" id="q" value="${esc(q)}" placeholder="Buscar en todo el Diario" aria-label="Buscar" style="margin-top:12px"><div id="res"></div>`);busca()}
  if(view=='menu'&&!pend){if(!S.desde){S.desde=Date.now();save()}const dias=Math.floor((Date.now()-(S.copia||S.desde))/864e5);
-  if(dias>=7&&(S.d.length||S.o.length||S.s.length||S.c.length||S.pj.n))app.insertAdjacentHTML('beforeend',`<p class="card" id="aviso">⚠ Llevas ${dias} días sin guardar una copia. Pulsa «Exportar copia».</p>`)}
+  if(dias>=7&&(S.d.length||S.o.length||S.s.length||S.c.length||S.pj.n))app.insertAdjacentHTML('beforeend',`<p class="card" id="aviso">⚠ Llevas ${dias} días sin guardar una copia. Pulsa «Guardar».</p>`)}
  if(view=='pj')app.innerHTML=`<div class="bar">${['Ficha','Armas','Mochila'].map((n,i)=>btn('pjtab',n,i,i==pjtab?'p':'')).join('')}</div>`+[ficha,armas,mochila][pjtab]();
  if(view=='sp')app.innerHTML=conjuros();
 
