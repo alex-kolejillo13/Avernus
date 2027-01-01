@@ -119,7 +119,7 @@ const CABRA='data:image/webp;base64,UklGRiiCAQBXRUJQVlA4WAoAAAAQAAAA/wEAfwIAQUxQ
 
 /* ===== base ===== */
 const $=s=>document.querySelector(s),app=$('#app');
-const VERSION='2.9';
+const VERSION='3.0';
 
 /* ===== datos ===== */
 let S={c:[],turn:0,ronda:1,d:[],m:[],g:[],s:[],h:[],o:[],r:{},pj:{n:'',l:1,a:{},k:{}}},view='menu',cat='Historia',open=null,zoom=1,placing=false,pin=null;
@@ -151,11 +151,11 @@ const ficha=()=>`<div class="card"><label class="campo">Nombre<input data-p="n" 
  <p>Toca una línea para marcarla: ○ sin competencia, ● competencia, ★ pericia (doble). Las salvaciones solo admiten ○ o ●.</p>`+Object.entries(HAB).map(([at,hs])=>`<div class="card"><div class="row"><b class="atr">${at}</b><input type="number" inputmode="numeric" min="1" max="30" data-p="a.${at}" value="${esc(S.pj.a[at])}" placeholder="Puntuación" aria-label="${at}"><output data-m="${at}">${valor(at)}</output></div>${fila(at,'s.'+at,'Tirada de salvación')}${hs.map(h=>fila(at,h,h)).join('')}</div>`).join('');
 const calcula=()=>{$('#bc').textContent=signo(comp());app.querySelectorAll('[data-m]').forEach(o=>o.textContent=valor(o.dataset.m,o.dataset.h))};
 let pjtab=0,arma=null;
-const cifra=w=>{const v=S.pj.a[w.at||'FUE'],m=v===''||v==null?0:Math.floor((v-10)/2),x=+w.x||0,d=m+(+w.y||0),dado=(w.manos=='v'&&w.mano=='DI'&&w.dado2)||w.dado;
+const cifra=w=>{const v=S.pj.a[w.at||'FUE'],m=v===''||v==null?0:Math.floor((v-10)/2),x=+w.x||0,d=m+(+w.y||0),dado=((w.manos=='2'||(w.manos=='v'&&w.mano=='DI'))&&w.dado2)||w.dado;
  return{atq:signo(m+x+(w.comp?comp():0)),dano:(dado||'—')+(d?' '+signo(d):'')}};
 const armas=()=>`<div class="bar">${btn('addw','Añadir+')}</div>`+((S.pj.arm||[]).map(w=>{const c=cifra(w),id_=esc(w.id),campo=(k,l,extra='')=>`<label class="campo">${l}<input data-w="${id_}" data-k="${k}" value="${esc(w[k])}" ${extra}></label>`,lista=(k,l,o)=>`<label class="campo">${l}<select data-w="${id_}" data-k="${k}" style="width:100%">${o.map(v=>`<option ${v==w[k]?'selected':''}>${v}`).join('')}</select></label>`;
- return`<div class="card"><button class="hechizo" data-a="arma" data-x="${id_}" aria-expanded="${w.id==arma}">${w.id==arma?'▾':'▸'} ${esc(w.n||'Sin nombre')}${w.dado?' · '+c.atq+' · '+esc(c.dano):''}${w.mano?' · ✋':''}</button><div class="bar">${w.mano?btn('guardaw','Guardar en su sitio',id_):btn('emp','Empuñar',id_,'p')}${w.manos=='v'&&w.mano?btn('modo',w.mano=='DI'?'Usar a una mano':'Usar a dos manos',id_):''}</div>${w.id!=arma?'':`<div class="comb"><div>Ataque<output id="atq">${c.atq}</output></div><div style="grid-column:span 2">Daño<output id="dan">${esc(c.dano)}</output></div></div>`+
- campo('n','Nombre')+`<label class="campo">Manos<select data-w="${id_}" data-k="manos" style="width:100%">${[['1','Una mano'],['2','Dos manos'],['v','Versátil']].map(([v,l])=>`<option value="${v}" ${v==w.manos?'selected':''}>${l}`).join('')}</select></label>`+lista('at','Característica',Object.keys(HAB))+`<label class="hab"><input type="checkbox" data-w="${id_}" data-k="comp" ${w.comp?'checked':''}><span>Competente con el arma</span></label>`+campo('x','Bonificador a impactar','type="number"')+campo('y','Bonificador al daño','type="number"')+campo('dado','Dados de daño (ej. 1d8)')+campo('dado2','Daño a dos manos (solo versátil)')+lista('tipo','Tipo de daño',TIPOS)+campo('notas','Notas (alcance, propiedades)')+btn('delw','Borrar arma',id_)}</div>`}).join('')||'<p>No hay armas. Pulsa «Añadir+».</p>');
+ return`<div class="card"><button class="hechizo" data-a="arma" data-x="${id_}" aria-expanded="${w.id==arma}">${w.id==arma?'▾':'▸'} ${esc(w.n||'Sin nombre')}${w.dado||w.dado2?' · '+c.atq+' · '+esc(c.dano):''}${w.mano?' · ✋':''}</button><div class="bar">${w.mano?btn('guardaw','Guardar en su sitio',id_):btn('emp','Empuñar',id_,'p')}${w.manos=='v'&&w.mano?btn('modo',w.mano=='DI'?'Usar a una mano':'Usar a dos manos',id_):''}</div>${w.id!=arma?'':`<div class="comb"><div>Ataque<output id="atq">${c.atq}</output></div><div style="grid-column:span 2">Daño<output id="dan">${esc(c.dano)}</output></div></div>`+
+ campo('n','Nombre')+`<label class="campo">Manos<select data-w="${id_}" data-k="manos" style="width:100%">${[['1','Una mano'],['2','Dos manos'],['v','Versátil']].map(([v,l])=>`<option value="${v}" ${v==w.manos?'selected':''}>${l}`).join('')}</select></label>`+lista('at','Característica',Object.keys(HAB))+`<label class="hab"><input type="checkbox" data-w="${id_}" data-k="comp" ${w.comp?'checked':''}><span>Competente con el arma</span></label>`+campo('x','Bonificador a impactar','type="number"')+campo('y','Bonificador al daño','type="number"')+(w.manos=='2'?'':campo('dado',w.manos=='v'?'Daño a una mano (ej. 1d8)':'Dados de daño (ej. 1d8)'))+(w.manos=='1'?'':campo('dado2','Daño a dos manos (ej. 1d10)'))+lista('tipo','Tipo de daño',TIPOS)+campo('notas','Notas (alcance, propiedades)')+btn('delw','Borrar arma',id_)}</div>`}).join('')||'<p>No hay armas. Pulsa «Añadir+».</p>');
 
 /* ===== equipado ===== */
 /* Equipado: manos, carcaj y puestos */
@@ -337,7 +337,7 @@ function sembrar(){S.fab||=[];let n=0;
 
 /* ===== app ===== */
 function render(){
- S.pj.eq||={};S.pj.otros||=[];(S.pj.arm||=[]).forEach(w=>{w.manos||='1';w.mano||=''});
+ S.pj.eq||={};S.pj.otros||=[];(S.pj.arm||=[]).forEach(w=>{w.manos||='1';if(w.manos=='2'&&!w.dado2&&w.dado)w.dado2=w.dado;w.mano||=''});
  document.body.classList.toggle('mapa',view=='map');if(view!='map')aqui=null;
  (S.pj.arm||[]).forEach(w=>{if(w.y===undefined)w.y=w.x??''});
  S.c.forEach(c=>c.e||='Normal');
